@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MyTrip</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css">
+
+<style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:"Nunito",sans-serif;}
+
+    body{
+        background:linear-gradient(120deg,#6a11cb,#2575fc);
+        color:#fff;
+        overflow-x:hidden;
+    }
+
+    header{
+        padding:25px;
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+    }
+
+    .brand{
+        display:flex;align-items:center;gap:15px;
+        font-size:2rem;font-weight:900;
+        letter-spacing:1px;
+    }
+    .brand span{color:#ffe38f;}
+
+    /* HERO */
+    .hero{
+        text-align:center;
+        padding:60px 20px;
+    }
+    .hero h1{
+        font-size:3rem;font-weight:900;
+        text-shadow:0 4px 20px rgba(0,0,0,0.3);
+    }
+    .hero p{
+        margin-top:10px;
+        font-size:1.1rem;
+        opacity:0.9;
+    }
+
+    /* FORM SECTION */
+    .form-section{
+        margin:40px auto;
+        width:90%;
+        max-width:750px;
+        background:rgba(255,255,255,0.15);
+        padding:35px;
+        border-radius:20px;
+        backdrop-filter:blur(10px);
+        box-shadow:0 8px 25px rgba(0,0,0,0.3);
+    }
+
+    .form-section h2{margin-bottom:10px;font-size:2rem;}
+
+    .form-group{margin-bottom:15px;}
+    label{font-weight:700;margin-bottom:5px;display:block;}
+    input,textarea{
+        width:100%;
+        padding:12px;
+        border:none;
+        border-radius:12px;
+        background:rgba(255,255,255,0.85);
+        font-size:1rem;
+    }
+
+    textarea{height:100px;resize:none;}
+
+    button.submit-btn{
+        width:100%;
+        padding:14px;
+        background:#ffe38f;
+        color:#000;
+        border-radius:12px;
+        border:none;
+        font-size:1rem;
+        font-weight:700;
+        margin-top:10px;
+        cursor:pointer;
+    }
+
+    /* ITINERARY CARDS */
+    .itinerary{
+        margin-top:40px;
+        text-align:center;
+    }
+
+    .itinerary h2{
+        font-size:2.3rem;
+        margin-bottom:10px;
+        font-weight:900;
+    }
+
+    .grid{
+        display:grid;
+        grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+        padding:20px;
+        gap:20px;
+    }
+
+    .card{
+        background:#fff;
+        color:#000;
+        padding:20px;
+        border-radius:18px;
+        box-shadow:0 8px 25px rgba(0,0,0,0.15);
+        transition:.3s ease;
+        transform:translateY(0px);
+    }
+    .card:hover{
+        transform:translateY(-5px);
+        box-shadow:0 12px 35px rgba(0,0,0,0.25);
+    }
+
+    .card h3{
+        color:#2575fc;
+        font-size:1.4rem;
+        margin-bottom:8px;
+        font-weight:800;
+    }
+
+    .btn-row{
+        display:flex;
+        gap:10px;
+        margin-top:15px;
+    }
+
+    .view-btn,.del-btn{
+        flex:1;
+        padding:10px;
+        border-radius:10px;
+        font-weight:700;
+        border:none;
+        cursor:pointer;
+    }
+    .view-btn{background:#2575fc;color:#fff;}
+    .del-btn{background:#ff5c5c;color:#fff;}
+
+    /* MAP SECTION */
+    .map-section{
+        margin-top:40px;
+        text-align:center;
+        padding-bottom:50px;
+    }
+
+    #map{
+        height:450px;
+        width:85%;
+        margin:20px auto;
+        border-radius:20px;
+        overflow:hidden;
+        box-shadow:0 8px 25px rgba(0,0,0,0.3);
+    }
+
+    footer{
+        text-align:center;
+        padding:30px;
+        font-size:.9rem;
+        opacity:.8;
+    }
+</style>
+
+</head>
+<body>
+
+<header>
+    <div class="brand">MyTrip<span>.</span></div>
+</header>
+
+<section class="hero">
+    <h1>Your Journey Starts Here</h1>
+    <p>Create trips, save locations, and explore with interactive maps.</p>
+</section>
+
+<section class="form-section">
+    <h2>Add Destination</h2>
+
+    <form id="destForm">
+        <div class="form-group">
+            <label>Destination Name</label>
+            <input type="text" id="place" required>
+        </div>
+
+        <div class="form-group">
+            <label>Start Date</label>
+            <input type="date" id="start" required>
+        </div>
+
+        <div class="form-group">
+            <label>Start Time</label>
+            <input type="time" id="startTime" required>
+        </div>
+
+        <div class="form-group">
+            <label>End Date</label>
+            <input type="date" id="end" required>
+        </div>
+
+        <div class="form-group">
+            <label>End Time</label>
+            <input type="time" id="endTime" required>
+        </div>
+
+        <div class="form-group">
+            <label>Notes / Activities</label>
+            <textarea id="notes"></textarea>
+        </div>
+
+        <button class="submit-btn" type="submit">Add Destination</button>
+    </form>
+</section>
+
+<section class="itinerary">
+    <h2>Your Itinerary</h2>
+    <div class="grid" id="list"></div>
+</section>
+
+<section class="map-section">
+    <h2>Map View</h2>
+    <div id="map"></div>
+</section>
+
+<footer>© 2025 Travel Planner Pro. All Rights Reserved.</footer>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+// ----- MAP SETUP -----
+const map = L.map("map").setView([20.5937, 78.9629], 5);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(map);
+
+let markers = [];
+
+// ----- DATA LOADING -----
+let trips = JSON.parse(localStorage.getItem("travelProTrips")) || [];
+
+const list = document.getElementById("list");
+const form = document.getElementById("destForm");
+
+// ----- RENDER -----
+function render() {
+    list.innerHTML = "";
+    markers.forEach(m => map.removeLayer(m));
+    markers = [];
+
+    if (trips.length === 0) {
+        list.innerHTML = `<p style="grid-column:1/-1;color:#eee;">No destinations added.</p>`;
+        return;
+    }
+
+    trips.forEach((t,i) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+            <h3>${t.place}</h3>
+            <p><b>Start:</b> ${t.start} at ${t.startTime}</p>
+            <p><b>End:</b> ${t.end} at ${t.endTime}</p>
+            <p><b>Notes:</b> ${t.notes || "None"}</p>
+
+            <div class="btn-row">
+                <button class="view-btn" onclick="showOnMap('${t.place}')">View</button>
+                <button class="del-btn" onclick="removeTrip(${i})">Delete</button>
+            </div>
+        `;
+        list.appendChild(card);
+
+        addMarker(t.place);
+    });
+
+    localStorage.setItem("travelProTrips", JSON.stringify(trips));
+}
+
+// ----- ADD TRIP -----
+form.addEventListener("submit", e => {
+    e.preventDefault();
+
+    const place = document.getElementById("place").value.trim();
+    const start = document.getElementById("start").value;
+    const startTime = document.getElementById("startTime").value;
+    const end = document.getElementById("end").value;
+    const endTime = document.getElementById("endTime").value;
+    const notes = document.getElementById("notes").value.trim();
+
+    trips.push({ place, start, startTime, end, endTime, notes });
+    render();
+    form.reset();
+});
+
+// ----- DELETE TRIP -----
+function removeTrip(index){
+    trips.splice(index,1);
+    render();
+}
+
+// ----- ADD MARKER -----
+function addMarker(place){
+    fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${place}`)
+    .then(r=>r.json())
+    .then(data=>{
+        if(!data.length) return;
+
+        const { lat, lon } = data[0];
+        const marker = L.marker([lat, lon]).addTo(map).bindPopup(`<b>${place}</b>`);
+        markers.push(marker);
+    });
+}
+
+// ----- VIEW MARKER -----
+function showOnMap(place){
+    fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${place}`)
+    .then(r=>r.json())
+    .then(data=>{
+        if(!data.length) return alert("Location not found!");
+
+        const {lat, lon} = data[0];
+        map.setView([lat, lon], 10);
+        L.marker([lat, lon]).addTo(map).bindPopup(`<b>${place}</b>`).openPopup();
+    });
+}
+
+// INITIAL RENDER
+render();
+</script>
+
+</body>
+</html>
